@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="JARVIS - Your AI-powered study assistant with prayer scheduling, task management, and voice commands.">
+    <meta name="theme-color" content="#0a0a1a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>JARVIS — AI Study Assistant</title>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%230a0a1a' stroke='%2300d4ff' stroke-width='3'/><text x='50' y='68' font-size='50' font-family='sans-serif' fill='%2300d4ff' text-anchor='middle' font-weight='bold'>J</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loader-ring"></div>
+        <h2 class="loader-text">J.A.R.V.I.S.</h2>
+        <p class="loader-sub">Initializing Systems...</p>
+    </div>
+
+    <!-- Main App -->
+    <div id="app" class="app hidden">
+        <!-- Sidebar (Desktop) -->
+        <aside id="sidebar" class="sidebar">
+            <div class="sidebar-logo">
+                <div class="logo-icon">J</div>
+                <span class="logo-text">JARVIS</span>
+            </div>
+            <nav class="sidebar-nav">
+                <button class="nav-btn active" data-tab="dashboard" id="nav-dashboard">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    <span>Dashboard</span>
+                </button>
+                <button class="nav-btn" data-tab="chat" id="nav-chat">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+                    <span>Chat</span>
+                </button>
+                <button class="nav-btn" data-tab="tasks" id="nav-tasks">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+                    <span>Tasks</span>
+                </button>
+                <button class="nav-btn" data-tab="prayers" id="nav-prayers">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span>Prayers</span>
+                </button>
+                <button class="nav-btn" data-tab="schedule" id="nav-schedule">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <span>Schedule</span>
+                </button>
+            </nav>
+            <button class="nav-btn settings-btn" id="btn-settings" onclick="openSettings()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+                <span>Settings</span>
+            </button>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- ═══ Dashboard Tab ═══ -->
+            <section id="tab-dashboard" class="tab-panel active">
+                <header class="tab-header">
+                    <h1 id="greeting" class="greeting">Good Morning, Scholar</h1>
+                    <p class="date-display" id="current-date"></p>
+                </header>
+
+                <div class="dashboard-grid">
+                    <!-- Next Prayer Card -->
+                    <div class="dash-card prayer-card-hero" onclick="switchTab('prayers')">
+                        <div class="card-icon prayer-icon">🕌</div>
+                        <div class="card-body">
+                            <p class="card-label">Next Prayer</p>
+                            <h3 id="dash-next-prayer" class="card-value">Loading...</h3>
+                            <p id="dash-prayer-countdown" class="card-sub countdown">--:--:--</p>
+                        </div>
+                    </div>
+
+                    <!-- Tasks Summary -->
+                    <div class="dash-card tasks-card" onclick="switchTab('tasks')">
+                        <div class="card-icon tasks-icon">📋</div>
+                        <div class="card-body">
+                            <p class="card-label">Pending Tasks</p>
+                            <h3 id="dash-pending-tasks" class="card-value counter" data-target="0">0</h3>
+                            <p id="dash-overdue" class="card-sub"></p>
+                        </div>
+                    </div>
+
+                    <!-- Today's Schedule -->
+                    <div class="dash-card schedule-card" onclick="switchTab('schedule')">
+                        <div class="card-icon schedule-icon">📅</div>
+                        <div class="card-body">
+                            <p class="card-label">Today's Events</p>
+                            <h3 id="dash-today-events" class="card-value counter" data-target="0">0</h3>
+                            <p class="card-sub">View timeline →</p>
+                        </div>
+                    </div>
+
+                    <!-- Prayers Completed -->
+                    <div class="dash-card completion-card" onclick="switchTab('prayers')">
+                        <div class="card-icon">🤲</div>
+                        <div class="card-body">
+                            <p class="card-label">Prayers Today</p>
+                            <h3 id="dash-prayers-done" class="card-value">0/5</h3>
+                            <div class="progress-bar-sm">
+                                <div id="dash-prayer-progress" class="progress-fill" style="width:0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <h2 class="section-title">Quick Actions</h2>
+                    <div class="action-chips">
+                        <button class="chip" onclick="switchTab('chat'); setTimeout(()=> document.getElementById('chat-input').focus(), 300)">💬 Ask JARVIS</button>
+                        <button class="chip" onclick="switchTab('tasks'); setTimeout(openTaskModal, 300)">➕ Add Task</button>
+                        <button class="chip" onclick="switchTab('prayers')">🕌 Prayer Times</button>
+                        <button class="chip" onclick="switchTab('schedule')">📅 Today's Schedule</button>
+                    </div>
+                </div>
+
+                <!-- Today's Tasks Preview -->
+                <div class="section-block">
+                    <h2 class="section-title">Today's Tasks</h2>
+                    <div id="dash-tasks-list" class="mini-task-list">
+                        <p class="empty-state-small">No tasks for today. Enjoy your day! 🎉</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══ Chat Tab ═══ -->
+            <section id="tab-chat" class="tab-panel">
+                <header class="tab-header">
+                    <h1>Chat with JARVIS</h1>
+                </header>
+                <div class="chat-container">
+                    <div id="chat-messages" class="chat-messages">
+                        <div class="chat-bubble jarvis">
+                            <div class="bubble-avatar">J</div>
+                            <div class="bubble-content">
+                                <p>Assalamu Alaikum! I'm <strong>JARVIS</strong>, your AI study assistant. I can help you with:</p>
+                                <ul>
+                                    <li>📚 Study topics &amp; exam prep</li>
+                                    <li>📝 Assignment planning</li>
+                                    <li>🧠 Concept explanations</li>
+                                    <li>⏰ Time management</li>
+                                </ul>
+                                <p>How can I assist you today?</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chat-suggestions" id="chat-suggestions">
+                        <button class="suggestion-chip" onclick="sendSuggestion('Help me create a study plan for my exams')">📝 Study Plan</button>
+                        <button class="suggestion-chip" onclick="sendSuggestion('Explain the concept of Object Oriented Programming')">🧠 Explain a Topic</button>
+                        <button class="suggestion-chip" onclick="sendSuggestion('Give me tips for time management during exam season')">⏰ Time Tips</button>
+                    </div>
+                    <div class="chat-input-area">
+                        <div class="typing-indicator hidden" id="typing-indicator">
+                            <span></span><span></span><span></span>
+                        </div>
+                        <div class="input-row">
+                            <input type="text" id="chat-input" class="chat-input" placeholder="Ask JARVIS anything..." autocomplete="off">
+                            <button id="btn-send" class="btn-send" onclick="sendChatMessage()">
+                                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══ Tasks Tab ═══ -->
+            <section id="tab-tasks" class="tab-panel">
+                <header class="tab-header">
+                    <h1>Task Manager</h1>
+                    <button class="btn-primary" id="btn-add-task" onclick="openTaskModal()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        Add Task
+                    </button>
+                </header>
+
+                <!-- Filters -->
+                <div class="filter-bar">
+                    <button class="filter-chip active" data-filter="all" onclick="filterTasks('all', this)">All</button>
+                    <button class="filter-chip" data-filter="academic" onclick="filterTasks('academic', this)">📚 Academic</button>
+                    <button class="filter-chip" data-filter="personal" onclick="filterTasks('personal', this)">👤 Personal</button>
+                    <button class="filter-chip" data-filter="completed" onclick="filterTasks('completed', this)">✅ Completed</button>
+                </div>
+
+                <!-- Task List -->
+                <div id="tasks-list" class="tasks-list">
+                    <div class="empty-state" id="tasks-empty">
+                        <div class="empty-icon">📋</div>
+                        <h3>No Tasks Yet</h3>
+                        <p>Add your first task to get organized!</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══ Prayers Tab ═══ -->
+            <section id="tab-prayers" class="tab-panel">
+                <header class="tab-header">
+                    <h1>Prayer Times</h1>
+                    <p id="prayer-location" class="sub-header">Loading location...</p>
+                </header>
+
+                <!-- Next Prayer Hero -->
+                <div class="next-prayer-hero">
+                    <p class="hero-label">Next Prayer</p>
+                    <h2 id="next-prayer-name" class="hero-value">Loading...</h2>
+                    <div id="prayer-countdown" class="hero-countdown">--:--:--</div>
+                    <div class="prayer-progress-ring">
+                        <svg viewBox="0 0 120 120">
+                            <circle cx="60" cy="60" r="54" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="6"/>
+                            <circle id="prayer-progress-circle" cx="60" cy="60" r="54" fill="none" stroke="#00d4ff" stroke-width="6" stroke-dasharray="339.292" stroke-dashoffset="0" stroke-linecap="round" transform="rotate(-90 60 60)"/>
+                        </svg>
+                        <div id="prayers-completed-count" class="ring-text">0/5</div>
+                    </div>
+                </div>
+
+                <!-- Hijri Date -->
+                <p id="hijri-date" class="hijri-date"></p>
+
+                <!-- Prayer Cards Grid -->
+                <div id="prayer-cards" class="prayer-grid">
+                    <!-- Filled by JS -->
+                </div>
+            </section>
+
+            <!-- ═══ Schedule Tab ═══ -->
+            <section id="tab-schedule" class="tab-panel">
+                <header class="tab-header">
+                    <h1>Today's Schedule</h1>
+                    <p class="sub-header" id="schedule-date"></p>
+                </header>
+                <div id="schedule-timeline" class="timeline">
+                    <div class="empty-state" id="schedule-empty">
+                        <div class="empty-icon">📅</div>
+                        <h3>Building your schedule...</h3>
+                        <p>Your prayers and tasks will appear here.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom Tab Bar (Mobile) -->
+        <nav class="bottom-bar" id="bottom-bar">
+            <button class="bottom-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                <span>Home</span>
+            </button>
+            <button class="bottom-btn" data-tab="chat" onclick="switchTab('chat')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+                <span>Chat</span>
+            </button>
+            <button class="bottom-btn" data-tab="tasks" onclick="switchTab('tasks')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+                <span>Tasks</span>
+            </button>
+            <button class="bottom-btn" data-tab="prayers" onclick="switchTab('prayers')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span>Prayers</span>
+            </button>
+            <button class="bottom-btn" data-tab="schedule" onclick="switchTab('schedule')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span>Schedule</span>
+            </button>
+        </nav>
+
+        <!-- Mic FAB -->
+        <button id="mic-fab" class="mic-fab" onclick="toggleVoice()" title="Voice Command">
+            <svg id="mic-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
+            <div class="mic-ripple"></div>
+        </button>
+
+        <!-- Voice Transcript Overlay -->
+        <div id="voice-overlay" class="voice-overlay hidden">
+            <div class="voice-modal">
+                <div class="voice-waves">
+                    <span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <p id="voice-transcript" class="voice-transcript">Listening...</p>
+                <button onclick="stopVoice()" class="btn-outline">Stop</button>
+            </div>
+        </div>
+
+        <!-- Task Modal -->
+        <div id="task-modal" class="modal-overlay hidden">
+            <div class="modal">
+                <div class="modal-header">
+                    <h2 id="task-modal-title">Add New Task</h2>
+                    <button class="modal-close" onclick="closeTaskModal()">&times;</button>
+                </div>
+                <form id="task-form" onsubmit="saveTask(event)">
+                    <input type="hidden" id="task-edit-id">
+                    <div class="form-group">
+                        <label for="task-title">Title *</label>
+                        <input type="text" id="task-title" required placeholder="e.g. Complete Data Structures Assignment">
+                    </div>
+                    <div class="form-group">
+                        <label for="task-desc">Description</label>
+                        <textarea id="task-desc" rows="3" placeholder="Optional details..."></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="task-category">Category</label>
+                            <select id="task-category">
+                                <option value="academic">📚 Academic</option>
+                                <option value="personal">👤 Personal</option>
+                                <option value="other">📌 Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="task-priority">Priority</label>
+                            <select id="task-priority">
+                                <option value="medium">🟡 Medium</option>
+                                <option value="high">🔴 High</option>
+                                <option value="low">🟢 Low</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="task-date">Due Date</label>
+                            <input type="date" id="task-date">
+                        </div>
+                        <div class="form-group">
+                            <label for="task-time">Due Time</label>
+                            <input type="time" id="task-time">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="task-subject">Subject (Academic)</label>
+                        <input type="text" id="task-subject" placeholder="e.g. Data Structures, Calculus">
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn-outline" onclick="closeTaskModal()">Cancel</button>
+                        <button type="submit" class="btn-primary">Save Task</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Settings Modal -->
+        <div id="settings-modal" class="modal-overlay hidden">
+            <div class="modal">
+                <div class="modal-header">
+                    <h2>⚙️ Settings</h2>
+                    <button class="modal-close" onclick="closeSettings()">&times;</button>
+                </div>
+                <div class="settings-body">
+                    <div class="form-group">
+                        <label for="setting-city">City</label>
+                        <input type="text" id="setting-city" placeholder="Islamabad">
+                    </div>
+                    <div class="form-group">
+                        <label for="setting-country">Country Code</label>
+                        <input type="text" id="setting-country" placeholder="PK" maxlength="2">
+                    </div>
+                    <div class="form-group">
+                        <label for="setting-method">Prayer Calculation Method</label>
+                        <select id="setting-method">
+                            <option value="1">University of Islamic Sciences, Karachi</option>
+                            <option value="2" selected>Islamic Society of North America (ISNA)</option>
+                            <option value="3">Muslim World League</option>
+                            <option value="4">Umm Al-Qura University, Makkah</option>
+                            <option value="5">Egyptian General Authority</option>
+                            <option value="7">Institute of Geophysics, Tehran</option>
+                            <option value="8">Gulf Region</option>
+                            <option value="9">Kuwait</option>
+                            <option value="10">Qatar</option>
+                            <option value="11">Majlis Ugama Islam Singapura</option>
+                            <option value="14">Jordan</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn-primary" onclick="saveSettings()">Save Settings</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Container -->
+        <div id="toast-container" class="toast-container"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="/js/utils.js"></script>
+    <script src="/js/voice.js"></script>
+    <script src="/js/chat.js"></script>
+    <script src="/js/tasks.js"></script>
+    <script src="/js/prayer.js"></script>
+    <script src="/js/schedule.js"></script>
+    <script src="/js/app.js"></script>
+
+    <script>
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW registration failed:', err));
+        }
+    </script>
+</body>
+</html>

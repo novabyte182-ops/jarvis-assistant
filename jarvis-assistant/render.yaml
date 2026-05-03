@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: jarvis-assistant
+    runtime: python
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: cd backend && gunicorn app:app --bind 0.0.0.0:$PORT
+    envVars:
+      - key: AI_PROVIDER
+        value: g4f
+      - key: FLASK_ENV
+        value: production
